@@ -67,7 +67,7 @@ npm run lint                   # oxlint
 npm test                       # Vitest + React Testing Library
 ```
 
-73 tests in total: 21 unit, 22 integration, 30 in the browser suite. CI runs all of them on
+81 tests in total: 21 unit, 23 integration, 37 in the browser suite. CI runs all of them on
 every push and pull request.
 
 The test the brief asked for — **a hardship record can be successfully added** — is
