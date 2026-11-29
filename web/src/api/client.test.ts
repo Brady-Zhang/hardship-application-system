@@ -98,6 +98,22 @@ describe('applicationsApi', () => {
     expect(error.message).toContain('Something went wrong')
   })
 
+  it('keeps the trace id the server reported for the failure', async () => {
+    respondWith(
+      {
+        title: 'An unexpected error occurred',
+        detail: 'The request could not be completed. Please try again.',
+        status: 500,
+        traceId: '00-4dcade541a915bb78e73338028e00230-17a29fdb2affb81d-00',
+      },
+      500,
+    )
+
+    const error = (await applicationsApi.list().catch((caught: unknown) => caught)) as ApiError
+
+    expect(error.traceId).toBe('00-4dcade541a915bb78e73338028e00230-17a29fdb2affb81d-00')
+  })
+
   it('treats a gateway status as the server being unreachable', async () => {
     // The dev proxy answers 502 when the API is not running, so fetch resolves rather
     // than throwing, and the raw status would otherwise be shown to the user.

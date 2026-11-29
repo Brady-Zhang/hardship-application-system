@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +13,16 @@ internal sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
+        // The same id problem details puts in the response. Logging it is what makes the
+        // reference the user is shown worth anything: it is how one becomes the other.
+        string traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+
         logger.LogError(
             exception,
-            "Unhandled exception for {Method} {Path}",
+            "Unhandled exception for {Method} {Path}. TraceId: {TraceId}",
             httpContext.Request.Method,
-            httpContext.Request.Path);
+            httpContext.Request.Path,
+            traceId);
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 

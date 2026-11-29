@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using HardshipApp.IntegrationTests.Support;
 using HardshipApp.Models;
 using HardshipApp.Services;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace HardshipApp.IntegrationTests.Api;
 
@@ -40,6 +42,23 @@ public class FailureResponseTests : IClassFixture<HardshipApiFactory>
     }
 
     [Fact]
+    public async Task AnUnhandledFailure_LogsTheReferenceItGaveTheCaller()
+    {
+        RecordingLoggerProvider logs = new();
+        HttpClient client = WithAFailingService(logs);
+
+        HttpResponseMessage response = await client.GetAsync("/api/applications");
+
+        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        string? traceId = problem.GetProperty("traceId").GetString();
+
+        // Without this the id in the response is a decoration: the user can quote it and
+        // nobody can find anything with it.
+        Assert.False(string.IsNullOrWhiteSpace(traceId));
+        Assert.Contains(logs.Messages, message => message.Contains(traceId!, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task AnUnknownPath_ReturnsProblemDetailsRatherThanAnEmptyBody()
     {
         HttpClient client = _factory.CreateClient();
@@ -64,12 +83,17 @@ public class FailureResponseTests : IClassFixture<HardshipApiFactory>
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
-    private HttpClient WithAFailingService() =>
+    private HttpClient WithAFailingService(ILoggerProvider? logs = null) =>
         _factory
             .WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {
                 services.RemoveAll<IHardshipApplicationService>();
                 services.AddScoped<IHardshipApplicationService, FailingService>();
+
+                if (logs is not null)
+                {
+                    services.AddSingleton(logs);
+                }
             }))
             .CreateClient();
 

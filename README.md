@@ -163,7 +163,7 @@ the request failed business validation or could not be deserialised at all:
 ```
 
 That matters for the front end, which maps `errors` onto form fields and needs one contract
-rather than two. Four things are deliberate:
+rather than two. Five things are deliberate:
 
 - **Field names are normalised twice.** The JSON binder reports `$.dateOfBirth` and the
   validators report `DateOfBirth`, so the API answers `DateOfBirth` either way; the web
@@ -180,6 +180,11 @@ rather than two. Four things are deliberate:
 - **An unhandled exception** is logged in full and returned as a 500 problem details with
   nothing specific in it. A test asserts the body carries no exception message, no type name
   and no stack frames.
+- **The reference the user is given is in the log.** Problem details puts a `traceId` in
+  every error response, and the exception handler logs that same id, so the string a user
+  quotes is the one that finds the line. The web client shows it on a 5xx only — a 400 says
+  what to fix, so a reference there is noise. A test asserts the id in the response body
+  appears in what was logged; without that it would be a decoration.
 
 In the browser, a failure lands in one of three places, depending on what the user can do
 about it:
