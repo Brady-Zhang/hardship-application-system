@@ -16,6 +16,7 @@ builder.Services
 builder.Services.AddOpenApi(options =>
 {
     options.AddSchemaTransformer<DecimalSchemaTransformer>();
+    options.AddSchemaTransformer<ProblemDetailsSchemaTransformer>();
 
     // The assembly name is not a title. This is what the reference page and anyone reading
     // the document see.

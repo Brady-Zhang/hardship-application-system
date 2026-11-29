@@ -12,12 +12,15 @@ export type FieldErrors = Record<string, string[]>
 export class ApiError extends Error {
   readonly status: number
   readonly fieldErrors: FieldErrors
+  /** The id problem details gave this failure, and what the server logged it under. */
+  readonly traceId?: string
 
-  constructor(status: number, message: string, fieldErrors: FieldErrors = {}) {
+  constructor(status: number, message: string, fieldErrors: FieldErrors = {}, traceId?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fieldErrors = fieldErrors
+    this.traceId = traceId
   }
 
   get hasFieldErrors(): boolean {
@@ -76,7 +79,12 @@ async function request<T>(path: string, init?: { method: string; body: unknown }
 
   if (!response.ok) {
     const problem = await readProblem(response)
-    throw new ApiError(response.status, toMessage(problem, response.status), toFieldErrors(problem?.errors))
+    throw new ApiError(
+      response.status,
+      toMessage(problem, response.status),
+      toFieldErrors(problem?.errors),
+      problem?.traceId,
+    )
   }
 
   return (await response.json()) as T

@@ -220,6 +220,7 @@ export interface components {
             status?: null | number | string;
             detail?: null | string;
             instance?: null | string;
+            traceId?: string;
         };
         ValidationProblemDetails: {
             type?: null | string;
@@ -231,6 +232,7 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+            traceId?: string;
         };
     };
     responses: never;

@@ -399,6 +399,9 @@
               "null",
               "string"
             ]
+          },
+          "traceId": {
+            "type": "string"
           }
         }
       },
@@ -446,6 +449,9 @@
                 "type": "string"
               }
             }
+          },
+          "traceId": {
+            "type": "string"
           }
         }
       }
