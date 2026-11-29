@@ -111,7 +111,18 @@ export function ApplicationsPage() {
         </TableContainer>
       )}
 
-      <Snackbar open={flash !== null} autoHideDuration={4000} onClose={dismissFlash}>
+      <Snackbar
+        open={flash !== null}
+        autoHideDuration={4000}
+        // Dismissing costs a navigation, and a click anywhere on the page reaches this as
+        // "clickaway" — after that click has already navigated somewhere of its own. Acting
+        // on it would replace that destination with this one, and the click would look dead.
+        onClose={(_, reason) => {
+          if (reason !== 'clickaway') {
+            dismissFlash()
+          }
+        }}
+      >
         <Alert severity="success" onClose={dismissFlash}>
           {flash}
         </Alert>

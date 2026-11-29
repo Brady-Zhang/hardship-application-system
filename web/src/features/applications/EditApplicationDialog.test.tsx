@@ -66,6 +66,14 @@ describe('EditApplicationDialog', () => {
 
     expect(await screen.findByText('Changes saved for Alex Taylor-Smith')).toBeVisible()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    // The message ignores a click elsewhere on the page, so this is the way out of it
+    // that does not involve waiting.
+    await user.click(screen.getByRole('button', { name: /close/i }))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Changes saved for Alex Taylor-Smith')).not.toBeInTheDocument(),
+    )
   })
 
   it('cancels without saving', async () => {
